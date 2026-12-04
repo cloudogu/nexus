@@ -13,9 +13,6 @@ networkPolicies:
 
 extraLabels: {}
 
-migrationJob:
-  enabled: false
-
 nexus:
   replicas: 1
   image:

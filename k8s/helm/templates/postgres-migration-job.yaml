@@ -19,6 +19,16 @@ spec:
         - name: postgres-migration
           image: "{{ .Values.postgresql.image.registry }}/{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
           imagePullPolicy: {{ .Values.postgresql.imagePullPolicy }}
+          # The job runs as the unprivileged postgres user (uid/gid 999 in the official image) without any capabilities.
+          securityContext:
+            runAsUser: 999
+            runAsGroup: 999
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: SOURCE_POSTGRESQL_HOST
               value: {{ printf "postgresql.%s.svc.cluster.local" .Release.Namespace | quote }}
