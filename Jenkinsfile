@@ -362,7 +362,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
     }
 
     conditionalStage('Push Dogu to registry', releasing) {
-      pushDogu('cesmarvin-setup')
+      new DoguRegistry(this).pushDoguWithImage('classic-dogu-export')
     }
 
     conditionalStage('Add Github Release', releasing) {
@@ -375,7 +375,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
 
 
     conditionalStage('Push Prerelease Dogu to registry', prereleasing) {
-      pushDogu('harborrobotprerelease')
+      new DoguRegistry(this, 'https://dogu.cloudogu.com', 'harborrobotprerelease').pushDoguWithImage('classic-dogu-export')
     }
   }
 }
@@ -385,22 +385,6 @@ private List<String> getLibInfos() {
     .getAction(org.jenkinsci.plugins.workflow.libs.LibrariesAction)
     ?.libraries
     ?.collect { "${it.name}@${it.version} trusted=${it.trusted}" } ?: []) as List<String>
-}
-
-// Pushes the image and dogu.json exported from classic CES to the Jenkins worker.
-private void pushDogu(String credentialsId) {
-  // classic-dogu-export holds Classic's dogu.json, unstashed by the Trivy scan stage.
-  dir('classic-dogu-export') {
-    def dogu = readJSON file: 'dogu.json'
-    withCredentials([usernamePassword(credentialsId: credentialsId, usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASSWORD')]) {
-      // Own config dir, so the login doesn't touch the worker's baked registry auth.
-      withEnv(["DOCKER_CONFIG=${pwd(tmp: true)}/docker-push-config"]) {
-        sh 'echo "$REGISTRY_PASSWORD" | docker login registry.cloudogu.com -u "$REGISTRY_USER" --password-stdin'
-        sh "docker push ${dogu.Image}:${dogu.Version}"
-      }
-    }
-    new DoguRegistry(this, 'https://dogu.cloudogu.com', credentialsId).pushDogu()
-  }
 }
 
 private Map cypressConfig(String artifactPathPrefix, String cypressImageVersion) {
