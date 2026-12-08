@@ -28,19 +28,19 @@ RUN set -o errexit \
   && apk upgrade \
   && apk add curl \
   && mkdir -p ${BUILD_BIN_DIR} \
-  # install tini
+  # install tini \
   && curl --fail --silent --location --retry 3 -o ${BUILD_BIN_DIR}/tini \
     https://github.com/krallin/tini/releases/download/v${TINI_VERSION}/tini-static-amd64 \
   && echo "${SHA256_TINI} *${BUILD_BIN_DIR}/tini" | sha256sum -c - \
   && chmod +x ${BUILD_BIN_DIR}/tini \
-  # install nexus
+  # install nexus \
   && mkdir -p ${NEXUS_BUILD_DIR} \
   && curl --fail --silent --location --retry 3 -o nexus.tar.gz \
     https://download.sonatype.com/nexus/3/nexus-${NEXUS_VERSION}-linux-x86_64.tar.gz \
   && echo "${SHA256_NEXUS_TAR} *nexus.tar.gz" | sha256sum -c - \
   && tar -xf nexus.tar.gz -C /tmp nexus-${NEXUS_VERSION} \
   && mv /tmp/nexus-${NEXUS_VERSION}/* ${NEXUS_BUILD_DIR}/ \
-  # install nexus-claim
+  # install nexus-claim \
   && curl --fail --silent --location --retry 3 -o nexus-claim.tar.gz \
     https://github.com/cloudogu/nexus-claim/releases/download/v${NEXUS_CLAIM_VERSION}/nexus-claim-${NEXUS_CLAIM_VERSION}.tar.gz \
   && echo "${SHA256_NEXUS_CLAIM} *nexus-claim.tar.gz" | sha256sum -c - \
@@ -60,12 +60,12 @@ RUN set -o errexit \
 
 FROM registry.cloudogu.com/official/java:21.0.13-3
 
+# INSTALL4J_JAVA_HOME_OVERRIDE: Nexus uses their own jdk by default
 ENV SERVICE_TAGS=webapp \
     SERVICE_ADDITIONAL_SERVICES='[{"name": "docker-registry", "port": 8082, "location": "v2", "pass": "nexus/repository/docker-registry/v2/"}]' \
     NEXUS_WORKDIR=/opt/sonatype/nexus \
     NEXUS_SERVER="http://localhost:8081/nexus" \
     DOGU_RESOURCE_DIR="/" \
-    # Nexus uses their own jdk by default
     INSTALL4J_JAVA_HOME_OVERRIDE=/usr/lib/jvm/java-21-openjdk
 
 COPY --from=builder /build /
@@ -79,7 +79,7 @@ RUN set -o errexit \
   && apk update \
   && apk upgrade \
   && apk add --no-cache curl postgresql17-client \
-  # add nexus user and group
+  # add nexus user and group \
   && addgroup -S -g 1000 nexus \
   && adduser -S -h /var/lib/nexus -s /bin/bash -G nexus -u 1000 nexus \
   && chown -R nexus:nexus ${NEXUS_WORKDIR} \
