@@ -389,11 +389,11 @@ private List<String> getLibInfos() {
 
 private Map cypressConfig(String artifactPathPrefix, String cypressImageVersion) {
   [
-    cypressImage        : "cypress/included:${cypressImageVersion}",
-    enableVideo         : params.EnableVideoRecording,
-    enableScreenshots   : params.EnableScreenshotRecording,
-    additionalCypressEnv: [TAGS: "not @ignore"],
-    artifactPathPrefix  : artifactPathPrefix,
+    cypressImage         : "cypress/included:${cypressImageVersion}",
+    enableVideo          : params.EnableVideoRecording,
+    enableScreenshots    : params.EnableScreenshotRecording,
+    additionalCypressArgs: "--expose tags='not @ignore'",
+    artifactPathPrefix   : artifactPathPrefix,
   ]
 }
 
