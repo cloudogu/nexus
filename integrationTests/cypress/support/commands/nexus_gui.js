@@ -8,7 +8,7 @@ const skipMandatoryTelemetryAcknowledgement = () => {
     cy.intercept("GET", "**/service/rest/internal/ui/onboarding", (req) => {
         req.continue((res) => {
             if (Array.isArray(res.body)) {
-                res.body = res.body.filter(step => step.type !== MANDATORY_TELEMETRY_STEP)
+                res.send(res.body.filter(step => step.type !== MANDATORY_TELEMETRY_STEP))
             }
         })
     })
