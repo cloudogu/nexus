@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#237] Enable Groovy script execution
 - [#237] Bump shiro-tools-hasher to v1.13.0
 
+### Removed
+- [#237] Unused Nexus database migrator jars, needed only for upgrades to v3.82.0
+
 ## [v3.96.4-4] - 2026-11-23
 ### Changed
 - Update java base image to v21.0.13-3
