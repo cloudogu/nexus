@@ -5,6 +5,12 @@ Im Folgenden finden Sie die Release Notes für das Sonatype Nexus-Dogu.
 Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/docs/dogus/nexus/CHANGELOG/).
 
 ## [Unreleased]
+### Changed
+- Nexus wurde auf Version v3.98.3 aktualisiert ([Release Notes 3.97](https://help.sonatype.com/en/sonatype-nexus-repository-3-97-0-release-notes.html), [Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
+- Die neue Nexus-One-Oberfläche ist jetzt die Standardansicht. Über "UI Settings" oder "Switch to Classic UI" können Sie zur klassischen Oberfläche zurückwechseln.
+
+### Fixed
+- Gesperrte Konten werden nach Ablauf der Wartezeit wieder freigegeben, und eine erfolgreiche Anmeldung hebt die Sperre auf.
 
 ## [v3.96.4-4] - 2026-11-23
 ### Security
