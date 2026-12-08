@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#237] Update Nexus to v3.98.3
 - [#237] Enable Groovy script execution
 - [#237] Bump shiro-tools-hasher to v1.13.0
+- [#237] Bump PostgreSQL client to v17
+- [#237] Require postgresql dogu v17.11-2 or newer
 
 ### Removed
 - [#237] Unused Nexus database migrator jars, needed only for upgrades to v3.82.0
