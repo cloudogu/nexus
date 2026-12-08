@@ -8,6 +8,7 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 ### Changed
 - Nexus has been updated to version v3.98.3 ([Release Notes 3.97](https://help.sonatype.com/en/sonatype-nexus-repository-3-97-0-release-notes.html), [Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
 - The new Nexus One user interface is now the default. You can switch back to the classic interface via "UI Settings" or "Switch to Classic UI".
+- Nexus now has to send usage data (telemetry) to Sonatype. Administrators are asked to acknowledge this at login. If the upload fails for 30 days, e.g. without internet access, Nexus switches to read-only mode. [Details](https://help.sonatype.com/en/nexus-repository-telemetry.html)
 
 ### Fixed
 - Blocked accounts are released again after the waiting period, and a successful login lifts the block.
