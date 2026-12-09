@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- [#237] Update Nexus to v3.98.3
+- [#237] Enable Groovy script execution
+- [#237] Bump shiro-tools-hasher to v1.13.0
+- [#237] Bump PostgreSQL client to v17
+- [#237] Bump nexus-carp to v1.7.1, nexus-claim to v1.1.5 and nexus-scripting to v0.3.3
+- [#237] Require postgresql dogu v17.11-2 or newer
+
+### Removed
+- [#237] Database migration code and migrator jars for upgrades to v3.82.0
 
 ## [v3.96.4-4] - 2026-11-23
 ### Changed
