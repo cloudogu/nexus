@@ -280,6 +280,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
             conditionalStage('MultiNode: Integration Tests (Post-Upgrade)', params.TestDoguUpgrade) {
               mn.runCypressIntegrationTests(cypressConfig('multinode', cypressImageVersion))
             }
+
           } finally {
             conditionalStage('MultiNode: Clean', !params.KeepCluster) {
               mn.destroy()
@@ -322,6 +323,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
             stage('MultiNode v3: Integration Tests') {
               echo "TODO: run the Cypress integration tests"
             }
+
           } finally {
             stage('MultiNode v3: Clean') {
               echo "TODO: delete the cluster"
@@ -377,6 +379,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
       conditionalStage('Push Prerelease Dogu to registry', prereleasing) {
         new DoguRegistry(this, 'https://dogu.cloudogu.com', 'harborrobotprerelease').pushDoguWithImage('classic-dogu-export')
       }
+
     } finally {
       // The worker renders these every minute.
       stage('Archive Resource Usage') {
