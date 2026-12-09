@@ -1,7 +1,7 @@
 FROM registry.cloudogu.com/official/java:21.0.13-3 AS builder
 LABEL maintainer="hello@cloudogu.com" \
     NAME="official/nexus" \
-    VERSION="3.98.3-0"
+    VERSION="3.98.3-1"
 
 WORKDIR /build
 
