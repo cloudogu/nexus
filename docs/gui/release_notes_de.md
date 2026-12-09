@@ -5,6 +5,8 @@ Im Folgenden finden Sie die Release Notes für das Sonatype Nexus-Dogu.
 Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/development-manual/dogus/nexus/changelog).
 
 ## [Unreleased]
+
+## [v3.98.3-1] - 2026-12-09
 ### Changed
 - Nexus wurde auf Version v3.98.3 aktualisiert ([Release Notes 3.97](https://help.sonatype.com/en/sonatype-nexus-repository-3-97-0-release-notes.html), [Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
 - Die neue Nexus-One-Oberfläche ist jetzt die Standardansicht. Über "UI Settings" oder "Switch to Classic UI" können Sie zur klassischen Oberfläche zurückwechseln.
