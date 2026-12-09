@@ -2,9 +2,19 @@
 
 Im Folgenden finden Sie die Release Notes für das Sonatype Nexus-Dogu. 
 
-Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/docs/dogus/nexus/CHANGELOG/).
+Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/development-manual/dogus/nexus/changelog).
 
 ## [Unreleased]
+
+## [v3.98.3-1] - 2026-12-09
+### Changed
+- Nexus wurde auf Version v3.98.3 aktualisiert ([Release Notes 3.97](https://help.sonatype.com/en/sonatype-nexus-repository-3-97-0-release-notes.html), [Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
+- Die neue Nexus-One-Oberfläche ist jetzt die Standardansicht. Über "UI Settings" oder "Switch to Classic UI" können Sie zur klassischen Oberfläche zurückwechseln.
+- Nexus muss jetzt Nutzungsdaten (Telemetrie) an Sonatype senden. Administratoren werden bei der Anmeldung gebeten, dies zu bestätigen. Schlägt die Übertragung 30 Tage lang fehl, z. B. ohne Internetzugang, schaltet Nexus in einen Nur-Lese-Modus. [Details](https://help.sonatype.com/en/nexus-repository-telemetry.html)
+- Das Nexus-Dogu benötigt jetzt das PostgreSQL-Dogu in Version 17.11-2 oder neuer. Bitte aktualisieren Sie das PostgreSQL-Dogu vor dem Upgrade von Nexus.
+
+### Fixed
+- Gesperrte Konten werden nach Ablauf der Wartezeit wieder freigegeben, und eine erfolgreiche Anmeldung hebt die Sperre auf.
 
 ## [v3.96.4-4] - 2026-11-23
 ### Security

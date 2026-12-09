@@ -1,9 +1,9 @@
 #!groovy
 @Library([
   // renovate: datasource=github-tags depName=cloudogu/ces-build-lib
-  'github.com/cloudogu/ces-build-lib@6.2.0',
+  'github.com/cloudogu/ces-build-lib@6.3.0',
   // renovate: datasource=github-tags depName=cloudogu/dogu-build-lib
-  'github.com/cloudogu/dogu-build-lib@v5.0.0',
+  'github.com/cloudogu/dogu-build-lib@v5.0.1',
 ])
 import com.cloudogu.ces.cesbuildlib.*
 import com.cloudogu.ces.dogubuildlib.*
@@ -14,7 +14,7 @@ final String hadolintVersion = 'v2.15.1-debian'
 // renovate: datasource=docker depName=ghcr.io/tcort/markdown-link-check
 final String markdownLinkCheckVersion = '3.15.0'
 // renovate: datasource=docker depName=cypress/included
-final String cypressVersion = '13.14.2'
+final String cypressVersion = '16.2.0'
 
 node(params.WorkerLabel ?: 'cpu4mem8') {
   Git git = new Git(this, "cesmarvin")
@@ -111,7 +111,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
     String pipelineMode = params.PipelineMode?.toLowerCase() == 'full' ? 'Full' : params.PipelineMode
 
     stage('Checkout') {
-      checkout scm
+      git.checkoutWithSubmodules()
     }
 
     // GitFlow.isPreReleaseBranch() compares the simple branch name (after the last "/") with "develop",
@@ -162,7 +162,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
       EcoSystem ecoSystem = new EcoSystem(this, "gcloud-ces-operations-internal-packer", "jenkins-gcloud-ces-operations-internal")
       branches['Classic'] = {
         ws("${env.WORKSPACE}@classic") {
-          checkout scm
+          git.checkoutWithSubmodules()
 
           stage('Classic: Infos') {
             echo "This pipeline-branch will build and test the ${doguNameSpace}/${doguName} Dogu on a Classic-CES Vagrant GCP machine."
@@ -227,11 +227,10 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
 
     if (pipelineMode in ['Full', 'MultiNode']) {
 
-      // TODO: handle submodule checkout if any dogu ever adds submodules
       MultiNodeEcoSystem mn = new MultiNodeEcoSystem(this, 'jenkins_workspace_gcloud_key', 'automatic_migration_coder_token', doguName)
       branches['MultiNode'] = {
         ws("${env.WORKSPACE}@multinode") {
-          checkout scm
+          git.checkoutWithSubmodules()
 
           stage('MultiNode: Infos') {
             echo "This pipeline-branch will build and test the ${doguNameSpace}/${doguName} Dogu on a MultiNode-LOP Coder cluster."
@@ -281,6 +280,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
             conditionalStage('MultiNode: Integration Tests (Post-Upgrade)', params.TestDoguUpgrade) {
               mn.runCypressIntegrationTests(cypressConfig('multinode', cypressImageVersion))
             }
+
           } finally {
             conditionalStage('MultiNode: Clean', !params.KeepCluster) {
               mn.destroy()
@@ -295,7 +295,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
     if (fileExists('cldk.yaml') && pipelineMode in ['Full', 'MultiNodeV3']) {
       branches['MultiNode v3'] = {
         ws("${env.WORKSPACE}@multinode-v3") {
-          checkout scm
+          git.checkoutWithSubmodules()
 
           stage('MultiNode v3: Infos') {
             echo "This pipeline-branch will build and test the ${doguNameSpace}/${doguName} Dogu as v3 Dogu (Helm chart) on a MultiNode cluster."
@@ -323,6 +323,7 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
             stage('MultiNode v3: Integration Tests') {
               echo "TODO: run the Cypress integration tests"
             }
+
           } finally {
             stage('MultiNode v3: Clean') {
               echo "TODO: delete the cluster"
@@ -332,51 +333,59 @@ node(params.WorkerLabel ?: 'cpu4mem8') {
       }
     }
 
-    // parallel() throws if any branch failed, so nothing below releases
-    // unless all of them passed.
-    parallel(branches)
+    try {
+      // parallel() throws if any branch failed, so nothing below releases
+      // unless all of them passed.
+      parallel(branches)
 
-    // Scan and release the Dogu image exported from the Classic worker.
-    boolean classicRan = pipelineMode in ['Full', 'Classic']
-    boolean releasing = classicRan && gitflow.isReleaseBranch()
-    boolean prereleasing = classicRan && prereleaseBranch
-    String releaseVersion = git.getSimpleBranchName()
+      // Scan and release the Dogu image exported from the Classic worker.
+      boolean classicRan = pipelineMode in ['Full', 'Classic']
+      boolean releasing = classicRan && gitflow.isReleaseBranch()
+      boolean prereleasing = classicRan && prereleaseBranch
+      String releaseVersion = git.getSimpleBranchName()
 
-    conditionalStage('Trivy scan', classicRan) {
-      // Classic's dogu.json names the exported image - on prerelease branches it carries the prerelease namespace.
-      dir('classic-dogu-export') {
-        unstash 'dogu-json'
+      conditionalStage('Trivy scan', classicRan) {
+        // Classic's dogu.json names the exported image - on prerelease branches it carries the prerelease namespace.
+        dir('classic-dogu-export') {
+          unstash 'dogu-json'
+        }
+        trivy.scanDogu('classic-dogu-export', params.TrivySeverityLevels, params.TrivyStrategy)
+        trivy.saveFormattedTrivyReport(TrivyScanFormat.TABLE)
+        trivy.saveFormattedTrivyReport(TrivyScanFormat.JSON)
+        trivy.saveFormattedTrivyReport(TrivyScanFormat.HTML)
       }
-      trivy.scanDogu('classic-dogu-export', params.TrivySeverityLevels, params.TrivyStrategy)
-      trivy.saveFormattedTrivyReport(TrivyScanFormat.TABLE)
-      trivy.saveFormattedTrivyReport(TrivyScanFormat.JSON)
-      trivy.saveFormattedTrivyReport(TrivyScanFormat.HTML)
-    }
 
-    // Before Finish Gitflow Release: archiveDoguReport() reads the commit from HEAD, which that stage moves.
-    conditionalStage('Archive Trivy', releasing) {
-      trivy.archiveDoguReport('classic-dogu-export')
-    }
+      // Before Finish Gitflow Release: archiveDoguReport() reads the commit from HEAD, which that stage moves.
+      conditionalStage('Archive Trivy', releasing) {
+        trivy.archiveDoguReport('classic-dogu-export')
+      }
 
-    conditionalStage('Finish Gitflow Release', releasing) {
-      gitflow.finishRelease(releaseVersion)
-    }
+      conditionalStage('Finish Gitflow Release', releasing) {
+        gitflow.finishRelease(releaseVersion)
+      }
 
-    conditionalStage('Push Dogu to registry', releasing) {
-      pushDogu('cesmarvin-setup')
-    }
+      conditionalStage('Push Dogu to registry', releasing) {
+        new DoguRegistry(this).pushDoguWithImage('classic-dogu-export')
+      }
 
-    conditionalStage('Add Github Release', releasing) {
-      github.createReleaseWithChangelog(releaseVersion, changelog)
-    }
+      conditionalStage('Add Github Release', releasing) {
+        github.createReleaseWithChangelog(releaseVersion, changelog)
+      }
 
-    conditionalStage('Notify Webhook', releasing) {
-      new Webhook(this).notifyRelease()
-    }
+      conditionalStage('Notify Webhook', releasing) {
+        new Webhook(this).notifyRelease()
+      }
 
+      conditionalStage('Push Prerelease Dogu to registry', prereleasing) {
+        new DoguRegistry(this, 'https://dogu.cloudogu.com', 'harborrobotprerelease').pushDoguWithImage('classic-dogu-export')
+      }
 
-    conditionalStage('Push Prerelease Dogu to registry', prereleasing) {
-      pushDogu('harborrobotprerelease')
+    } finally {
+      // The worker renders these every minute.
+      stage('Archive Resource Usage') {
+        sh 'mkdir -p resource-usage && cp /var/lib/worker-report/* resource-usage/ 2>/dev/null || true'
+        archiveArtifacts artifacts: 'resource-usage/*', allowEmptyArchive: true
+      }
     }
   }
 }
@@ -388,29 +397,13 @@ private List<String> getLibInfos() {
     ?.collect { "${it.name}@${it.version} trusted=${it.trusted}" } ?: []) as List<String>
 }
 
-// Pushes the image and dogu.json exported from classic CES to the Jenkins worker.
-private void pushDogu(String credentialsId) {
-  // classic-dogu-export holds Classic's dogu.json, unstashed by the Trivy scan stage.
-  dir('classic-dogu-export') {
-    def dogu = readJSON file: 'dogu.json'
-    withCredentials([usernamePassword(credentialsId: credentialsId, usernameVariable: 'REGISTRY_USER', passwordVariable: 'REGISTRY_PASSWORD')]) {
-      // Own config dir, so the login doesn't touch the worker's baked registry auth.
-      withEnv(["DOCKER_CONFIG=${pwd(tmp: true)}/docker-push-config"]) {
-        sh 'echo "$REGISTRY_PASSWORD" | docker login registry.cloudogu.com -u "$REGISTRY_USER" --password-stdin'
-        sh "docker push ${dogu.Image}:${dogu.Version}"
-      }
-    }
-    new DoguRegistry(this, 'https://dogu.cloudogu.com', credentialsId).pushDogu()
-  }
-}
-
 private Map cypressConfig(String artifactPathPrefix, String cypressImageVersion) {
   [
-    cypressImage        : "cypress/included:${cypressImageVersion}",
-    enableVideo         : params.EnableVideoRecording,
-    enableScreenshots   : params.EnableScreenshotRecording,
-    additionalCypressEnv: [TAGS: "not @ignore"],
-    artifactPathPrefix  : artifactPathPrefix,
+    cypressImage         : "cypress/included:${cypressImageVersion}",
+    enableVideo          : params.EnableVideoRecording,
+    enableScreenshots    : params.EnableScreenshotRecording,
+    additionalCypressArgs: "--expose tags='not @ignore'",
+    artifactPathPrefix   : artifactPathPrefix,
   ]
 }
 

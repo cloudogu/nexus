@@ -1,6 +1,6 @@
 # renovate: datasource=github-tags depName=cloudogu/makefiles extractVersion=^v(?<version>.*)$
-MAKEFILES_VERSION=10.6.0
-VERSION=3.96.4-4
+MAKEFILES_VERSION=11.4.0
+VERSION=3.98.3-1
 
 .DEFAULT_GOAL:=dogu-release
 

@@ -91,6 +91,7 @@ EOF
   fi
   echo "enabling groovy scripting"
   echo "nexus.scripts.allowCreation=true" >>${NEXUS_DATA_DIR}/etc/nexus.properties
+  echo "nexus.scripts.allowExecution=true" >>${NEXUS_DATA_DIR}/etc/nexus.properties
 
   setupSecretFile
 

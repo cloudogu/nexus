@@ -1,24 +1,25 @@
 FROM registry.cloudogu.com/official/java:21.0.13-3 AS builder
 LABEL maintainer="hello@cloudogu.com" \
     NAME="official/nexus" \
-    VERSION="3.96.4-4"
+    VERSION="3.98.3-1"
 
 WORKDIR /build
 
 # The version of nexus to install
-ENV NEXUS_VERSION=3.96.4-01 \
+ENV NEXUS_VERSION=3.98.3-01 \
     TINI_VERSION=0.19.0 \
-    NEXUS_CLAIM_VERSION=1.1.4 \
-    NEXUS_CARP_VERSION=1.7.0 \
-    NEXUS_SCRIPTING_VERSION=0.3.2 \
-    SHIRO_VERSION=1.11.0 \
+    NEXUS_CLAIM_VERSION=1.1.5 \
+    NEXUS_CARP_VERSION=1.7.1 \
+    NEXUS_SCRIPTING_VERSION=0.3.3 \
+    SHIRO_VERSION=1.13.0 \
     NEXUS_BUILD_DIR=/build/opt/sonatype/nexus \
     BUILD_BIN_DIR=/build/usr/bin \
     SHA256_TINI="c5b0666b4cb676901f90dfcb37106783c5fe2077b04590973b885950611b30ee" \
-    SHA256_NEXUS_TAR="b4be574def830eeef97ca13fe206c458ba0a60631af441e8b128231ad7e002d0" \
-    SHA256_NEXUS_CLAIM="59664145d8ea0dc95bfcd9c3a74861a30ba4266361ac1dbb2eb2bb847ea87963" \
-    SHA256_NEXUS_SCRIPTING="8dbe923534e14357b5adb0748d29f912109a57dbd983ea8c783a4037764cc955" \
-    SHA256_NEXUS_CARP="7045a5178a768ede8d4e5ba6fe6352c2b876d2278f32e533cc75272ed7e69a43"
+    SHA256_NEXUS_TAR="498caf64f28538d1875abf2db2365273ff4a6abc55b37b29ded7d33e634f0d74" \
+    SHA256_NEXUS_CLAIM="23bd980a8b24a60d4278fe73059e6648b3147457f885fd4f1cb00f00c4d0af6a" \
+    SHA256_NEXUS_SCRIPTING="d41e68e2e2cbbc3a61701e5b225e25efc05cea1ebdc34b1deab67a7a2ce05494" \
+    SHA256_NEXUS_CARP="7772aa7684c2d7492a99877bf9ed35e9070626958019da16382c8849690c301b" \
+    SHA256_SHIRO_HASHER="b70187fa4281ac446e7d868c8558e637586bb1da9e11f7899c634211dfe235d5"
 
 RUN set -o errexit \
   && set -o nounset \
@@ -27,19 +28,19 @@ RUN set -o errexit \
   && apk upgrade \
   && apk add curl \
   && mkdir -p ${BUILD_BIN_DIR} \
-  # install tini
+  # install tini \
   && curl --fail --silent --location --retry 3 -o ${BUILD_BIN_DIR}/tini \
     https://github.com/krallin/tini/releases/download/v${TINI_VERSION}/tini-static-amd64 \
   && echo "${SHA256_TINI} *${BUILD_BIN_DIR}/tini" | sha256sum -c - \
   && chmod +x ${BUILD_BIN_DIR}/tini \
-  # install nexus
+  # install nexus \
   && mkdir -p ${NEXUS_BUILD_DIR} \
   && curl --fail --silent --location --retry 3 -o nexus.tar.gz \
     https://download.sonatype.com/nexus/3/nexus-${NEXUS_VERSION}-linux-x86_64.tar.gz \
   && echo "${SHA256_NEXUS_TAR} *nexus.tar.gz" | sha256sum -c - \
   && tar -xf nexus.tar.gz -C /tmp nexus-${NEXUS_VERSION} \
   && mv /tmp/nexus-${NEXUS_VERSION}/* ${NEXUS_BUILD_DIR}/ \
-  # install nexus-claim
+  # install nexus-claim \
   && curl --fail --silent --location --retry 3 -o nexus-claim.tar.gz \
     https://github.com/cloudogu/nexus-claim/releases/download/v${NEXUS_CLAIM_VERSION}/nexus-claim-${NEXUS_CLAIM_VERSION}.tar.gz \
   && echo "${SHA256_NEXUS_CLAIM} *nexus-claim.tar.gz" | sha256sum -c - \
@@ -54,16 +55,17 @@ RUN set -o errexit \
   && tar -xf nexus-carp.tar.gz -C ${BUILD_BIN_DIR} \
   && apk add maven \
   && mvn dependency:get -DgroupId=org.apache.shiro.tools -DartifactId=shiro-tools-hasher -Dclassifier=cli -Dversion=${SHIRO_VERSION} \
-  && cp /root/.m2/repository/org/apache/shiro/tools/shiro-tools-hasher/${SHIRO_VERSION}/shiro-tools-hasher-${SHIRO_VERSION}-cli.jar /build/shiro-tools-hasher.jar
+  && cp /root/.m2/repository/org/apache/shiro/tools/shiro-tools-hasher/${SHIRO_VERSION}/shiro-tools-hasher-${SHIRO_VERSION}-cli.jar /build/shiro-tools-hasher.jar \
+  && echo "${SHA256_SHIRO_HASHER}  /build/shiro-tools-hasher.jar" | sha256sum -c -
 
 FROM registry.cloudogu.com/official/java:21.0.13-3
 
+# INSTALL4J_JAVA_HOME_OVERRIDE: Nexus uses their own jdk by default
 ENV SERVICE_TAGS=webapp \
     SERVICE_ADDITIONAL_SERVICES='[{"name": "docker-registry", "port": 8082, "location": "v2", "pass": "nexus/repository/docker-registry/v2/"}]' \
     NEXUS_WORKDIR=/opt/sonatype/nexus \
     NEXUS_SERVER="http://localhost:8081/nexus" \
     DOGU_RESOURCE_DIR="/" \
-    # Nexus uses their own jdk by default
     INSTALL4J_JAVA_HOME_OVERRIDE=/usr/lib/jvm/java-21-openjdk
 
 COPY --from=builder /build /
@@ -76,21 +78,8 @@ RUN set -o errexit \
   && set -o pipefail \
   && apk update \
   && apk upgrade \
-  && apk add --no-cache curl \
-  # use psql14 client until the postgresql database gets updated to newest version \
-  # ignore the warning in the logs until then
-  # && apk add postgresql14-client \
-  \
-  # temporarily add old repo
-  && echo "https://dl-cdn.alpinelinux.org/alpine/v3.20/main" > /tmp/old-repos \
-  && echo "https://dl-cdn.alpinelinux.org/alpine/v3.20/community" >> /tmp/old-repos \
-  \
-  && apk add --no-cache --repositories-file=/tmp/old-repos postgresql14-client \
-  \
-  # cleanup
-  && rm -f /tmp/old-repos \
-  \
-  # add nexus user and group
+  && apk add --no-cache curl postgresql17-client \
+  # add nexus user and group \
   && addgroup -S -g 1000 nexus \
   && adduser -S -h /var/lib/nexus -s /bin/bash -G nexus -u 1000 nexus \
   && chown -R nexus:nexus ${NEXUS_WORKDIR} \
