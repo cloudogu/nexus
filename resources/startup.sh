@@ -64,6 +64,14 @@ setNexusProperties
 echo "(Re-)creating truststore..."
 create_truststore.sh "${TRUSTSTORE}" >/dev/null
 
+POSTGRESQL_HEALTH_TIMEOUT=600
+echo "Waiting for PostgreSQL to become healthy (up to ${POSTGRESQL_HEALTH_TIMEOUT} seconds)..."
+# A single TCP health check can outlast doguctl's retry timeout.
+if ! timeout "${POSTGRESQL_HEALTH_TIMEOUT}" doguctl healthy --wait --timeout "${POSTGRESQL_HEALTH_TIMEOUT}" postgresql; then
+  echo "PostgreSQL did not become healthy; aborting Nexus startup." >&2
+  exit 1
+fi
+
 if [[ "$(doguctl config successfulInitialConfiguration)" != "true" ]]; then
   doguctl state installing
 
