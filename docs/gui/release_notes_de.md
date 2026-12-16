@@ -6,6 +6,10 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v3.98.3-2] - 2026-12-16
+### Fixed
+- Nexus wartet beim Start bis zu 10 Minuten darauf, dass das PostgreSQL-Dogu betriebsbereit ist, bevor es eine Verbindung zur Datenbank aufbaut.
+
 ## [v3.98.3-1] - 2026-12-09
 ### Changed
 - Nexus wurde auf Version v3.98.3 aktualisiert ([Release Notes 3.97](https://help.sonatype.com/en/sonatype-nexus-repository-3-97-0-release-notes.html), [Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).

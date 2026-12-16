@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [v3.98.3-2] - 2026-12-16
+### Fixed
+- [#256] Wait for PostgreSQL to become healthy before starting Nexus.
+
 ## [v3.98.3-1] - 2026-12-09
 ### Changed
 - [#237] Update Nexus to v3.98.3
