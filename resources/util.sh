@@ -331,6 +331,49 @@ function installDefaultDockerRegistry() {
       nexus-claim apply -i "-"
 }
 
+# Installs the Nexus license from the dogu config key "license" (base64-encoded .lic file) via the REST API.
+# It runs on every start, so a renewed license only needs a config change and a restart.
+# nexus.licenseFile in nexus.properties is not used because Nexus ignores it once a license is installed.
+# Nexus decides whether the license is valid: busybox base64 skips invalid characters, so only an empty result is caught here.
+# A failure is logged but does not stop the startup: Nexus keeps running with the previous license or none.
+function installLicense() {
+  local licenseFile
+  local responseFile
+  local httpCode
+
+  if ! doguctl config license >/dev/null 2>&1; then
+    echo "No Nexus license configured, skipping license installation"
+    return
+  fi
+
+  echo "Installing Nexus license..."
+  licenseFile="$(mktemp)"
+  responseFile="$(mktemp)"
+
+  if ! doguctl config license | base64 -d >"${licenseFile}" 2>/dev/null || [[ ! -s "${licenseFile}" ]]; then
+    echo "WARNING: the config key 'license' could not be decoded into a license file, skipping license installation"
+    rm -f "${licenseFile}" "${responseFile}"
+    return
+  fi
+
+  httpCode="$(curl --silent --show-error \
+    --request POST \
+    --user "${ADMINUSER}:${ADMINPW}" \
+    --header "Content-Type: application/octet-stream" \
+    --data-binary "@${licenseFile}" \
+    --output "${responseFile}" \
+    --write-out "%{http_code}" \
+    "http://localhost:8081/nexus/service/rest/v1/system/license")" || httpCode="000"
+
+  if [[ "${httpCode}" == 2* ]]; then
+    echo " - Nexus license installed"
+  else
+    echo "WARNING: installing the Nexus license failed with HTTP status ${httpCode}: $(cat "${responseFile}")"
+  fi
+
+  rm -f "${licenseFile}" "${responseFile}"
+}
+
 function renderLoggingConfig() {
   [[ -d "${LOGBACK_CONF_DIR}" ]] || mkdir -p "${LOGBACK_CONF_DIR}"
 
