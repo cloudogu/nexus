@@ -5,6 +5,8 @@ Im Folgenden finden Sie die Release Notes für das Sonatype Nexus-Dogu.
 Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/development-manual/dogus/nexus/changelog).
 
 ## [Unreleased]
+### Fixed
+- Nexus wartet beim Start bis zu 10 Minuten darauf, dass das PostgreSQL-Dogu betriebsbereit ist, bevor es eine Verbindung zur Datenbank aufbaut.
 
 ## [v3.98.3-1] - 2026-12-09
 ### Changed
