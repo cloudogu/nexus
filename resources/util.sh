@@ -21,6 +21,8 @@ function setNexusVmoptionsAndProperties() {
   VM_OPTIONS_FILE="${NEXUS_WORKDIR}/bin/nexus.vmoptions"
 
   # This file replaces the bin/nexus.vmoptions shipped by Sonatype, so options added there upstream must be added here too.
+  # The Dockerfile compares the shipped file against the snapshot sonatype/nexus.vmoptions and fails the build when
+  # Sonatype changes it, so a Nexus update cannot silently drop new options.
   # The last four options below are taken unchanged from the bin/nexus.vmoptions of Nexus 3.98.6-01:
   # - --add-exports for sun.security.x509, sun.security.rsa and sun.security.pkcs: Java 21 denies access to these
   #   internal JDK packages without them. Pro features use them, e.g. the SAML plugin (RSAPrivateCrtKeyImpl,

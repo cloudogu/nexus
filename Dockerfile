@@ -21,6 +21,12 @@ ENV NEXUS_VERSION=3.98.6-01 \
     SHA256_NEXUS_CARP="7772aa7684c2d7492a99877bf9ed35e9070626958019da16382c8849690c301b" \
     SHA256_SHIRO_HASHER="b70187fa4281ac446e7d868c8558e637586bb1da9e11f7899c634211dfe235d5"
 
+# Snapshot of the bin/nexus.vmoptions shipped by Sonatype for NEXUS_VERSION. The dogu replaces that file
+# (setNexusVmoptionsAndProperties in resources/util.sh), so options Sonatype adds would silently be lost and
+# features needing them would only fail at runtime. The build below fails as soon as the shipped file differs.
+# Stored outside /build so it does not end up in the final image.
+COPY sonatype/nexus.vmoptions /nexus.vmoptions.sonatype
+
 RUN set -o errexit \
   && set -o nounset \
   && set -o pipefail \
@@ -40,6 +46,9 @@ RUN set -o errexit \
   && echo "${SHA256_NEXUS_TAR} *nexus.tar.gz" | sha256sum -c - \
   && tar -xf nexus.tar.gz -C /tmp nexus-${NEXUS_VERSION} \
   && mv /tmp/nexus-${NEXUS_VERSION}/* ${NEXUS_BUILD_DIR}/ \
+  # check the shipped nexus.vmoptions against the snapshot \
+  && { diff -u /nexus.vmoptions.sonatype ${NEXUS_BUILD_DIR}/bin/nexus.vmoptions \
+    || { echo "ERROR: Sonatype changed bin/nexus.vmoptions (diff above). Take over new options in setNexusVmoptionsAndProperties (resources/util.sh), then copy the new file to sonatype/nexus.vmoptions."; exit 1; }; } \
   # install nexus-claim \
   && curl --fail --silent --location --retry 3 -o nexus-claim.tar.gz \
     https://github.com/cloudogu/nexus-claim/releases/download/v${NEXUS_CLAIM_VERSION}/nexus-claim-${NEXUS_CLAIM_VERSION}.tar.gz \

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - [#258] Update Nexus to v3.98.6
 - [#258] Add the JVM options shipped with Nexus 3.98.6 that Pro features need (`--add-exports` for `sun.security.*`, `-XX:-UseBASE64Intrinsics`)
+- [#258] Fail the build when Sonatype changes the shipped `bin/nexus.vmoptions`, so new options are not lost on updates
 
 ## [v3.98.3-1] - 2026-12-09
 ### Changed
