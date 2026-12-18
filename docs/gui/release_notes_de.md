@@ -6,7 +6,8 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
-## [v3.98.3-3] - 2026-12-18
+## [v3.98.6-1] - 2026-12-18
+
 ### Added
 - Eine Nexus-Lizenz kann jetzt über den Konfigurationsschlüssel `license` eingespielt werden. [Details](../operations/install_license_de.md)
 

@@ -6,7 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [v3.98.3-3] - 2026-12-18
+## [v3.98.6-1] - 2026-12-18
+
 ### Added
 - [#258] Install a Nexus license from the config key `license`
 
