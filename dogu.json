@@ -1,6 +1,6 @@
 {
   "Name": "official/nexus",
-  "Version": "3.98.3-2",
+  "Version": "3.98.3-3",
   "DisplayName": "Sonatype Nexus",
   "Description": "The Nexus Repository is like the local warehouse where all of the parts and finished goods used in your software supply chain are stored and distributed.",
   "Url": "http://www.sonatype.org/nexus",
@@ -138,6 +138,11 @@
     {
       "Name": "disableOutreachManagement",
       "Description": "Disable the outreach management capability",
+      "Optional": true
+    },
+    {
+      "Name": "license",
+      "Description": "Base64-encoded Nexus license file (.lic). If set, the license is installed on every start of the dogu. Removing this key does not uninstall an installed license.",
       "Optional": true
     },
     {

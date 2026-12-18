@@ -6,6 +6,13 @@ Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https
 
 ## [Unreleased]
 
+## [v3.98.3-3] - 2026-12-18
+### Added
+- Eine Nexus-Lizenz kann jetzt über den Konfigurationsschlüssel `license` eingespielt werden. [Details](../operations/install_license_de.md)
+
+### Changed
+- Nexus wurde auf Version v3.98.6 aktualisiert ([Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
+
 ## [v3.98.3-2] - 2026-12-16
 ### Fixed
 - Nexus wartet beim Start bis zu 10 Minuten darauf, dass das PostgreSQL-Dogu betriebsbereit ist, bevor es eine Verbindung zur Datenbank aufbaut.

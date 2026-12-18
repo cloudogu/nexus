@@ -6,6 +6,13 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v3.98.3-3] - 2026-12-18
+### Added
+- A Nexus license can now be installed via the configuration key `license`. [Details](../operations/install_license_en.md)
+
+### Changed
+- Nexus has been updated to version v3.98.6 ([Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
+
 ## [v3.98.3-2] - 2026-12-16
 ### Fixed
 - Nexus waits up to 10 minutes for the PostgreSQL Dogu to become healthy before connecting to it during startup.
