@@ -41,6 +41,18 @@ spec:
         - name: pvc-migration
           image: "{{ .Values.migrationJob.image.registry }}/{{ .Values.migrationJob.image.repository }}:{{ .Values.migrationJob.image.tag }}"
           command: [ "sh", "-ec"]
+          # cp -a must run as root to preserve the ownership of the copied files.
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+              add:
+                - CHOWN
+                - DAC_OVERRIDE
+                - FOWNER
           args:
             - |
               cp -a /source/localConfig /target/
@@ -48,6 +60,7 @@ spec:
           volumeMounts:
             - mountPath: /source
               name: source-data
+              readOnly: true
             - mountPath: /target
               name: target-data
 
