@@ -6,6 +6,8 @@ Technical details on a release can be found in the corresponding [Changelog](htt
 
 ## [Unreleased]
 
+## [v3.98.6-1] - 2026-12-18
+
 ### Added
 - A Nexus license can now be installed via the configuration key `license`. [Details](../operations/install_license_en.md)
 
