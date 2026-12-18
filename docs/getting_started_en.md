@@ -13,4 +13,5 @@ title: "Getting Started"
 ## Guides
 
 - [Use nexus-claim to preconfigure repositories](operations/preconfigure_repositories_en.md)
+- [Install a Nexus license](operations/install_license_en.md)
 

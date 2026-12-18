@@ -141,6 +141,11 @@
       "Optional": true
     },
     {
+      "Name": "license",
+      "Description": "Base64-encoded Nexus license file (.lic). If set, the license is installed on every start of the dogu. Removing this key does not uninstall an installed license.",
+      "Optional": true
+    },
+    {
       "Name": "logging/root",
       "Description": "Set the root log level to one of ERROR, WARN, INFO, DEBUG. The default log level is set to \"WARN\"",
       "Optional": true,

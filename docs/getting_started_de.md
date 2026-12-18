@@ -13,4 +13,5 @@ title: "Getting Started"
 ## Guides
 
 - [Nexus-claim zur Vorkonfiguration von Repositories verwenden](operations/preconfigure_repositories_de.md)
+- [Nexus-Lizenz einspielen](operations/install_license_de.md)
 

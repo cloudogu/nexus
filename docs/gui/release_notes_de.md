@@ -5,6 +5,11 @@ Im Folgenden finden Sie die Release Notes für das Sonatype Nexus-Dogu.
 Technische Details zu einem Release finden Sie im zugehörigen [Changelog](https://docs.cloudogu.com/de/ecosystem/development-manual/dogus/nexus/changelog).
 
 ## [Unreleased]
+### Added
+- Eine Nexus-Lizenz kann jetzt über den Konfigurationsschlüssel `license` eingespielt werden. [Details](../operations/install_license_de.md)
+
+### Changed
+- Nexus wurde auf Version v3.98.6 aktualisiert ([Release Notes 3.98](https://help.sonatype.com/en/sonatype-nexus-repository-3-98-0-release-notes.html)).
 
 ## [v3.98.3-2] - 2026-12-16
 ### Fixed

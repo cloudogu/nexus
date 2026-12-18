@@ -122,6 +122,8 @@ else
   configureNexusAtSubsequentStart
 fi
 
+installLicense
+
 echo "writing admin_group_last to local config"
 doguctl config admin_group_last "${CES_ADMIN_GROUP}"
 

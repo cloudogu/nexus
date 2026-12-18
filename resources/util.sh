@@ -20,6 +20,16 @@ function setNexusVmoptionsAndProperties() {
   local VM_OPTIONS_FILE
   VM_OPTIONS_FILE="${NEXUS_WORKDIR}/bin/nexus.vmoptions"
 
+  # This file replaces the bin/nexus.vmoptions shipped by Sonatype, so options added there upstream must be added here too.
+  # The Dockerfile compares the shipped file against the snapshot sonatype/nexus.vmoptions and fails the build when
+  # Sonatype changes it, so a Nexus update cannot silently drop new options.
+  # The last four options below are taken unchanged from the bin/nexus.vmoptions of Nexus 3.98.6-01:
+  # - --add-exports for sun.security.x509, sun.security.rsa and sun.security.pkcs: Java 21 denies access to these
+  #   internal JDK packages without them. Pro features use them, e.g. the SAML plugin (RSAPrivateCrtKeyImpl,
+  #   RSAPublicKeyImpl) and the Google Cloud blob store (google-auth-library). Without a license these features are
+  #   not reachable, but a Pro license installed via the config key "license" (see installLicense) enables them.
+  #   The licensing code itself does not use these packages.
+  # - -XX:-UseBASE64Intrinsics: Sonatype does not document the reason. It is kept so the JVM behaves like upstream.
   cat <<EOF >"$VM_OPTIONS_FILE"
       -XX:MaxDirectMemorySize=2G
       -XX:+UnlockDiagnosticVMOptions
@@ -54,6 +64,10 @@ function setNexusVmoptionsAndProperties() {
       --add-exports=jdk.naming.rmi/com.sun.jndi.url.rmi=ALL-UNNAMED
       --add-exports=java.security.sasl/com.sun.security.sasl=ALL-UNNAMED
       --add-exports ch.qos.logback.classic/ch.qos.logback.classic.model.processor=ch.qos.logback.core
+      --add-exports=java.base/sun.security.x509=ALL-UNNAMED
+      --add-exports=java.base/sun.security.rsa=ALL-UNNAMED
+      --add-exports=java.base/sun.security.pkcs=ALL-UNNAMED
+      -XX:-UseBASE64Intrinsics
 EOF
 
   echo "Setting memory limits..."
@@ -329,6 +343,49 @@ function installDefaultDockerRegistry() {
     nexus-claim plan -i /defaultDockerRegistry.hcl -o "-" | \
     NEXUS_PASSWORD="${ADMINPW}" \
       nexus-claim apply -i "-"
+}
+
+# Installs the Nexus license from the dogu config key "license" (base64-encoded .lic file) via the REST API.
+# It runs on every start, so a renewed license only needs a config change and a restart.
+# nexus.licenseFile in nexus.properties is not used because Nexus ignores it once a license is installed.
+# Nexus decides whether the license is valid: busybox base64 skips invalid characters, so only an empty result is caught here.
+# A failure is logged but does not stop the startup: Nexus keeps running with the previous license or none.
+function installLicense() {
+  local licenseFile
+  local responseFile
+  local httpCode
+
+  if ! doguctl config license >/dev/null 2>&1; then
+    echo "No Nexus license configured, skipping license installation"
+    return
+  fi
+
+  echo "Installing Nexus license..."
+  licenseFile="$(mktemp)"
+  responseFile="$(mktemp)"
+
+  if ! doguctl config license | base64 -d >"${licenseFile}" 2>/dev/null || [[ ! -s "${licenseFile}" ]]; then
+    echo "WARNING: the config key 'license' could not be decoded into a license file, skipping license installation"
+    rm -f "${licenseFile}" "${responseFile}"
+    return
+  fi
+
+  httpCode="$(curl --silent --show-error \
+    --request POST \
+    --user "${ADMINUSER}:${ADMINPW}" \
+    --header "Content-Type: application/octet-stream" \
+    --data-binary "@${licenseFile}" \
+    --output "${responseFile}" \
+    --write-out "%{http_code}" \
+    "http://localhost:8081/nexus/service/rest/v1/system/license")" || httpCode="000"
+
+  if [[ "${httpCode}" == 2* ]]; then
+    echo " - Nexus license installed"
+  else
+    echo "WARNING: installing the Nexus license failed with HTTP status ${httpCode}: $(cat "${responseFile}")"
+  fi
+
+  rm -f "${licenseFile}" "${responseFile}"
 }
 
 function renderLoggingConfig() {

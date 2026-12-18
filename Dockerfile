@@ -6,7 +6,7 @@ LABEL maintainer="hello@cloudogu.com" \
 WORKDIR /build
 
 # The version of nexus to install
-ENV NEXUS_VERSION=3.98.3-01 \
+ENV NEXUS_VERSION=3.98.6-01 \
     TINI_VERSION=0.19.0 \
     NEXUS_CLAIM_VERSION=1.1.5 \
     NEXUS_CARP_VERSION=1.7.1 \
@@ -15,11 +15,17 @@ ENV NEXUS_VERSION=3.98.3-01 \
     NEXUS_BUILD_DIR=/build/opt/sonatype/nexus \
     BUILD_BIN_DIR=/build/usr/bin \
     SHA256_TINI="c5b0666b4cb676901f90dfcb37106783c5fe2077b04590973b885950611b30ee" \
-    SHA256_NEXUS_TAR="498caf64f28538d1875abf2db2365273ff4a6abc55b37b29ded7d33e634f0d74" \
+    SHA256_NEXUS_TAR="678b0eccf518915a30db208dc165fd570b876026036d2d33c45fdc4dc41276f0" \
     SHA256_NEXUS_CLAIM="23bd980a8b24a60d4278fe73059e6648b3147457f885fd4f1cb00f00c4d0af6a" \
     SHA256_NEXUS_SCRIPTING="d41e68e2e2cbbc3a61701e5b225e25efc05cea1ebdc34b1deab67a7a2ce05494" \
     SHA256_NEXUS_CARP="7772aa7684c2d7492a99877bf9ed35e9070626958019da16382c8849690c301b" \
     SHA256_SHIRO_HASHER="b70187fa4281ac446e7d868c8558e637586bb1da9e11f7899c634211dfe235d5"
+
+# Snapshot of the bin/nexus.vmoptions shipped by Sonatype for NEXUS_VERSION. The dogu replaces that file
+# (setNexusVmoptionsAndProperties in resources/util.sh), so options Sonatype adds would silently be lost and
+# features needing them would only fail at runtime. The build below fails as soon as the shipped file differs.
+# Stored outside /build so it does not end up in the final image.
+COPY sonatype/nexus.vmoptions /nexus.vmoptions.sonatype
 
 RUN set -o errexit \
   && set -o nounset \
@@ -40,6 +46,9 @@ RUN set -o errexit \
   && echo "${SHA256_NEXUS_TAR} *nexus.tar.gz" | sha256sum -c - \
   && tar -xf nexus.tar.gz -C /tmp nexus-${NEXUS_VERSION} \
   && mv /tmp/nexus-${NEXUS_VERSION}/* ${NEXUS_BUILD_DIR}/ \
+  # check the shipped nexus.vmoptions against the snapshot \
+  && { diff -u /nexus.vmoptions.sonatype ${NEXUS_BUILD_DIR}/bin/nexus.vmoptions \
+    || { echo "ERROR: Sonatype changed bin/nexus.vmoptions (diff above). Take over new options in setNexusVmoptionsAndProperties (resources/util.sh), then copy the new file to sonatype/nexus.vmoptions."; exit 1; }; } \
   # install nexus-claim \
   && curl --fail --silent --location --retry 3 -o nexus-claim.tar.gz \
     https://github.com/cloudogu/nexus-claim/releases/download/v${NEXUS_CLAIM_VERSION}/nexus-claim-${NEXUS_CLAIM_VERSION}.tar.gz \
